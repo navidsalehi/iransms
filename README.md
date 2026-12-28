@@ -4,6 +4,8 @@ A Python package to send SMS via multiple Iranian providers (Kavenegar, DnsPanel
 
 ---
 
+Faraz SMS is supported for simple SMS, pattern/OTP SMS, and account balance checks. Official website: https://farazsms.com. API documentation: https://docs.farazsms.com.
+
 ## Table of Contents
 1. [Installation](#installation)
 2. [Configuration](#configuration)
@@ -18,6 +20,7 @@ A Python package to send SMS via multiple Iranian providers (Kavenegar, DnsPanel
 5. [Testing](#testing)
 6. [Contributing](#contributing)
 7. [License](#license)
+8. [Faraz SMS](#faraz-sms)
 
 ---
 
@@ -48,6 +51,18 @@ IRANSMS_CONFIG = {
 }
 ```
 
+### Faraz SMS configuration
+
+```python
+IRANSMS_CONFIG = {
+    "provider": "farazsms",
+    "farazsms_api_key": "your_api_key",
+    "farazsms_from_number": "your_from_number",
+    "farazsms_line_number": "your_line_number",
+    "farazsms_url": "https://api.farazsms.com",
+}
+```
+
 # Usage
 ## Sending an SMS
 ### You can send an SMS using the SMSSender class.
@@ -62,6 +77,28 @@ if result["success"]:
     print(f"SMS sent successfully via {result['provider']}")
 else:
     print(f"Failed to send SMS via {result['provider']}: {result['message']}")
+```
+
+### Sending a Faraz SMS pattern / OTP message
+
+```python
+from iransms import SMSSender
+
+sender = SMSSender()
+result = sender.send_pattern(
+    to_number="09120000000",
+    code="YOUR_PATTERN_CODE",
+    attributes={"code": "12345"},
+)
+```
+
+### Checking Faraz SMS account balance
+
+```python
+from iransms import SMSSender
+
+sender = SMSSender()
+result = sender.get_balance()
 ```
 
 ## Using in Django
@@ -144,6 +181,17 @@ To run the unit tests, navigate to the project directory and ru
 ```bash
 python -m unittest discover tests
 ```
+
+## Faraz SMS
+- API Key: Required. Sent as the `Api-Key` request header.
+- From Number / Line Number: Required.
+- Website: https://farazsms.com
+- Documentation: https://docs.farazsms.com
+- Default API base URL: https://api.farazsms.com
+- Simple SMS: `POST https://api.farazsms.com/ws/v1/sms/simple`
+- Pattern / OTP SMS: `POST https://api.farazsms.com/ws/v1/sms/pattern`
+- Account balance: `GET https://api.farazsms.com/ws/v1/account/balance`
+- Set `"provider": "farazsms"` in `IRANSMS_CONFIG`.
 
 # Contributing
 
